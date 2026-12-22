@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- 重写为轻量需求分析技能：移除 12 个旧模块（master/discovery/ui/api/feature/page/prototype/check/review/sp/iter/learning）与旧检查、估点、评审、迭代脚本及宿主探测脚本。
+- 新产物结构：迭代（背景、目标）→ 需求单元（`requirement.md`：内容描述、验收标准、明确不做；无标题）+ `attachments/`；不写 spec、不设门禁、不拆任务。
+- 新增 references：analysis-guide、record-format、prototype、legacy-migration；保留原型 `kit/` 资产与安装脚本。
+- 校验与回归脚本按新结构重写。
+
 ## 3.1.4
 
 - 清理无调用方的测试夹具、开发依赖、缓存和旧 fixture 参数，仓库只保留技能源、运行时脚本和必要文档。

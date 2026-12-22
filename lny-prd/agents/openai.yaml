@@ -1,6 +1,6 @@
 interface:
-  display_name: "LNY PRD Workflow"
-  short_description: "智能编排全量 PRD、发现、原型、验证与迭代工作流"
-  default_prompt: "Use $lny-prd to inspect this PRD workspace and execute the requested workflow step with only the necessary rules loaded."
+  display_name: "LNY 需求分析"
+  short_description: "面向产品经理与需求提出者的轻量需求分析：聊清楚、只记决定要做的事、验收与附件"
+  default_prompt: "Use $lny-prd to clarify this requirement with me, record only what we decide to do (content description, acceptance criteria, explicit non-goals, attachments), and hand it off to coding without writing a spec."
 policy:
   allow_implicit_invocation: true

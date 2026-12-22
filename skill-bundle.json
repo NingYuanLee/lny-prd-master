@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "bundle_id": "lny-prd",
-  "bundle_version": "3.1.4",
-  "display_name": "LNY PRD Workflow",
+  "bundle_version": "4.0.0",
+  "display_name": "LNY 需求分析",
   "skills": ["lny-prd"],
   "source_dir": "lny-prd",
   "install_contract": "junction"

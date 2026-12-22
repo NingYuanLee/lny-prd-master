@@ -1,79 +1,51 @@
-# LNY PRD Workflow
+# LNY 需求分析（lny-prd）
 
-LNY PRD Workflow（LNY-PRD-WF）是一个统一入口的全量产品方案工作流。它把产品发现、立项、UI、API、Feature、单页 PRD、原型、检查、评审、估点、发布学习和迭代规则收在一个可安装的 `lny-prd` 技能下，内部模块根据用户意图、项目状态和变更影响智能选路。
+面向产品经理与需求提出者的轻量需求分析技能：**把需求聊清楚，只记录与本次决定要做的事有关的内容**。不写 PRD 或 spec，不维护四件套、版本目录、评审门禁和估点；spec 属于 coding 的产出。
+
+## 4.0.0 改了什么
+
+- 从「全量 PRD 工作流」（12 个模块、68 份文档）重写为轻量需求分析技能：
+  - 迭代（背景、目标）→ 需求单元（`requirement.md`：内容描述、验收标准、明确不做）+ 同级 `attachments/`；
+  - `requirement.md` 不写标题；内容描述逐条用动词开头（调查、优化、新增、修改、删除等只是参考，不限类型），每条带 `讨论：` 和可选 `可能涉及：`；
+  - 只记支撑本次决定的内容：不写本次不做的、聊过没定的、被否方案，不穷举涉及面；
+  - 不写 UI、接口、数据流，不拆任务、不估点、不评审、不做版本快照；
+  - 原型只作为本次需求的附件资料，给甲方或评审演示时做到演示质量；
+  - 保留旧 PRD 项目迁移规则与原型 `kit/` 资产；移除旧 12 个模块、检查/估点/评审/迭代脚本与宿主探测脚本。
 
 ## 目录
 
-```text
+~~~text
 lny-prd/
-├── SKILL.md
+├── SKILL.md                       # 唯一入口：分析规则、记录边界、目录约定、交接
 ├── agents/openai.yaml
-└── modules/
-    ├── lny-prd-master/
-    ├── lny-prd-ui/
-    ├── lny-prd-api/
-    ├── lny-prd-feature/
-    ├── lny-prd-page/
-    ├── lny-prd-prototype/
-    ├── lny-prd-check/
-    ├── lny-prd-review/
-    ├── lny-prd-sp/
-    └── lny-prd-iter/
-```
-
-`lny-prd/SKILL.md` 是唯一公开入口。`modules/*/SKILL.md` 是内部步骤说明，不单独安装或触发。
-
-当前工作流不是固定直线。路由图见 [`lny-prd/modules/lny-prd-master/reference-workflow-map.md`](lny-prd/modules/lny-prd-master/reference-workflow-map.md)。PM 视图压缩为理解与决策、规格与原型、自动验证、交付准备、发布学习五个阶段，内部模块仍按影响范围自动选取。
-
-小范围可逆修改按 [`lny-prd/modules/lny-prd-master/reference-flexible-execution.md`](lny-prd/modules/lny-prd-master/reference-flexible-execution.md) 走快速路径，不要求完整链或完整记录。
-
-宿主能力可用 `python .\scripts\probe-host-capabilities.py --json` 探测。探测器识别 Codex/ChatGPT、Claude Code、Cursor、DeepSeek Harness、WorkBuddy、豆包工作、千问办公和 Trae 等宿主，`unknown` 只表示未被当前探测器确认，不表示能力不存在。
-
-浏览器验收依赖建议安装在用户级宿主环境，供多个 Agent 共用，不要安装到 PRD 项目：
-
-```powershell
-npm install --global playwright pngjs
-playwright install chromium
-[Environment]::SetEnvironmentVariable('NODE_PATH', (npm root --global), 'User')
-```
-
-安装后重新打开 Agent 进程，再运行 `python .\scripts\probe-host-capabilities.py --json --self-check` 确认运行时能力。
+├── references/
+│   ├── analysis-guide.md          # 怎么问、怎么挑战、四角、假设/未决、缺上文
+│   ├── record-format.md           # 迭代/需求单元目录与 Markdown 示例
+│   ├── prototype.md               # 原型作为附件资料、演示质量、kit 用法
+│   └── legacy-migration.md        # 旧 PRD 项目迁移
+├── kit/                           # 原型样式与组件资产（可选）
+└── scripts/install-skill.ps1
+~~~
 
 ## 安装
 
 在 Windows 上从仓库根目录执行：
 
-```powershell
+~~~powershell
 pwsh -NoProfile -File .\lny-prd\scripts\install-skill.ps1
-```
+~~~
 
-默认会在 `$env:USERPROFILE\.agents\skills\lny-prd` 创建指向本仓库 `lny-prd` 目录的 junction。可以显式指定源目录和安装目录：
-
-```powershell
-pwsh -NoProfile -File .\lny-prd\scripts\install-skill.ps1 `
-  -SourceRoot (Resolve-Path .) `
-  -InstallRoot "$env:USERPROFILE\.agents\skills"
-```
-
-安装位是链接，修改源目录会立即生效。脚本不会覆盖同名实体目录或非 junction 链接。
-
-## 验证
-
-```powershell
-python .\scripts\validate-skill-package.py
-python .\scripts\run-regression.py
-```
-
-第一条命令检查 bundle 元数据、入口 frontmatter、Agent 配置、内部模块路径、技能文档中的本地引用和脚本路径。第二条命令运行产品无关的运行时回归，验证 UTF-8、产物路径和 kit 复制，不读取固定业务页面，也不把任何视觉样例当作原型标准。
-
-原型反馈可先运行 `python .\scripts\classify-change.py "反馈原文" --page-id PAGE-...` 获取 A～D 影响分类和最小检查范围。反馈记录格式与视觉前后截图要求分别见 `lny-prd/modules/lny-prd-master/reference-feedback-record.md` 和 `lny-prd/modules/lny-prd-prototype/reference-visual-self-review.md`。
+默认在 `$env:USERPROFILE\.agents\skills\lny-prd` 创建指向本仓库 `lny-prd` 目录的 junction；修改源目录立即生效。
 
 ## 使用
 
-在 PRD 项目目录中使用 `$lny-prd`，并说明目标步骤，例如“用 UI 步骤设计页面”或“继续生成原型”。完整入口规则见 [`lny-prd/SKILL.md`](lny-prd/SKILL.md)。
+在需求工作区里调用 `$lny-prd`，直接说你要聊的需求、要写的迭代或要变更的点。技能会先问关键问题，再把决定要做的事按 `iterations/<迭代>/<需求单元>/requirement.md` 落盘（已有目录约定时沿用）。改需求时新开需求单元引用旧内容，不改旧记录；原型、截图、文档、表格放同级 `attachments/`。
 
-## 版本
+## 校验
 
-当前统一入口迁移版本为 **3.1.4**。展示名为 **LNY PRD Workflow**，技术调用仍使用 `$lny-prd`。旧的 `/lny-prd-master`、`/lny-prd-ui` 等名称不再作为独立安装入口。
+~~~powershell
+python .\scripts\validate-skill-package.py
+python .\scripts\run-regression.py
+~~~
 
-默认输入可以是碎片化自然语言、文件、截图、链接或局部修改意见。模型会自动提取事实、补齐高可信推断、记录可逆假设，并按最小依赖路径推进全量产品能力。只有冲突、关键事实缺失、范围变化或正式批准动作才暂停询问。
+第一条检查 bundle 元数据、入口 frontmatter、Agent 配置、必备文件、本地链接与旧模块是否已清理；第二条运行产品无关回归，检查入口与参考文档中的关键约定仍存在。
